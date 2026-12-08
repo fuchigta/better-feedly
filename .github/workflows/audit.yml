@@ -2,10 +2,9 @@ name: audit
 
 # 依存が CI の Node.js・プラットフォームに対応しているかを確かめる。
 #
-# - 版: pnpm 12.25.1、Node 24。`pnpm audit engines` は pnpm 12.24.0 で追加されたため
-#   12.24.0 以降が要る（npm の latest タグは 2026-12-01 時点で 12.23.0 のままで、12.24 以降は
-#   next-12 タグ）。12.x の最新パッチ 12.25.1 を固定する。mutation.yml の 12.23.0 とは
-#   版がずれているが、版の一元化は別に扱う
+# - 版: pnpm は package.json の packageManager に従い、Node 24。
+#   pnpm/action-setup は version 未指定時に packageManager を読む。`pnpm audit engines` は
+#   pnpm 12.24.0 で追加されたため packageManager は 12.24.0 以降に保つこと
 # - 見るもの: pnpm-lock.yaml の packages に記録された各依存の engines（node・pnpm）と
 #   os・cpu・libc を、実行中の Node.js とプラットフォームに照らし、インストール対象のうち
 #   対応外のものがあれば終了コード 1 で落ちる。node_modules 内の package.json ではなく
@@ -35,8 +34,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
-        with:
-          version: 12.25.1
 
       - uses: actions/setup-node@v7
         with:
