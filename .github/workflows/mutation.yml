@@ -3,7 +3,8 @@ name: mutation
 # StrykerJS でミュータントを作り、テストが見逃したものが増えていないかを確かめる。
 # 設定は stryker.config.mjs、合否は scripts/check-mutation.mjs にある。
 #
-# - 版: @stryker-mutator/core・vitest-runner 10.1.1（package.json で固定）、pnpm 12.23.0、Node 24
+# - 版: @stryker-mutator/core・vitest-runner 10.1.1（package.json で固定）、pnpm は package.json の
+#   packageManager に従う、Node 24
 # - 対象: src/ の 2 ファイル全体（popup.tsx・contents/hatena-bookmark-count.tsx）
 # - 差分実行・incremental は使わない。全件でも 72 件・手元 約 40 秒と安く、incremental は
 #   変異対象とテスト以外の変更（依存の更新など）を検出しない（Stryker 公式ドキュメント）
@@ -33,8 +34,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
-        with:
-          version: 12.23.0
 
       - uses: actions/setup-node@v7
         with:
