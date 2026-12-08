@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "description": "Feedlyへのフィードの登録、Feedlyの閲覧を効率的にする拡張機能です",
   "author": "fuchigta",
+  "packageManager": "pnpm@12.27.0",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
