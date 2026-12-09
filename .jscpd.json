@@ -1,9 +1,5 @@
 {
   "threshold": 0.5,
-  "ignore": [
-    "pnpm-lock.yaml",
-    "README.md",
-    ".github/workflows/**"
-  ],
+  "ignore": ["pnpm-lock.yaml", "README.md", ".github/workflows/**"],
   "reporters": ["console"]
 }
