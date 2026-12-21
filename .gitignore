@@ -36,7 +36,7 @@ dist/
 keys.json
 
 # typescript
-.tsbuildinfo
+*.tsbuildinfo
 
 # Claude Code
 .claude/settings.local.json
@@ -45,3 +45,6 @@ keys.json
 # StrykerJS (mutation testing)
 /reports/
 .stryker-tmp/
+
+# cccc の JSON 出力（scripts/check-complexity-ratchet.mjs の入力）
+/cccc.json

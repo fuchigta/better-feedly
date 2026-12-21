@@ -11,16 +11,16 @@ Plasmo の Chrome 拡張です。閾値・上限・除外の現状値と根拠�
 
 ## CI の分担
 
-- check.yml は cccc の complexity ジョブだけ。テストは mutation.yml（`pnpm test` → `pnpm test:mutation`）、ビルドは main への push で走る release.yml（`pnpm build` / `pnpm package`）が担う。PR でビルドが通るかは CI では確かめていない。
-- 型チェックと書式は CI に無い。手元で `pnpm exec tsc --noEmit` と `pnpm exec prettier --check .` を回す。tsc は未追跡の `tsconfig.tsbuildinfo` を残すので消しておく。
+- check.yml は complexity（cccc と閾値の下げ忘れ検出）・typecheck（`tsc --noEmit`）・format（`prettier --check .`）・build（`pnpm build`）。テストは mutation.yml（`pnpm test` → `pnpm test:mutation`）が担う。zip 化（`pnpm package`）とリリースは main への push で走る release.yml だけ。
+- 手元でも push 前に `pnpm exec tsc --noEmit` と `pnpm exec prettier --check .` を回す。tsc が作る `tsconfig.tsbuildinfo` は .gitignore 済み。
 
 ## 品質ゲート
 
-いずれも実測値に合わせたラチェットで、改善して実測が下がったら閾値・上限も下げる（下げ忘れを検出する仕組みは無い）。
+いずれも実測値に合わせたラチェットで、改善して実測が下がったら閾値・上限も下げる。複雑度とミューテーションは下げ忘れを CI が落とす。重複（jscpd）の threshold は実測 0% に余裕を足した固定の歯止め（理由は jscpd.yml）で、下げ忘れ検出の対象にしていない。
 
-- 複雑度: cccc（cccc.toml）。関数単位の実測最大値 +2 を閾値にしている。テストファイルは対象外。
+- 複雑度: cccc（cccc.toml）。関数単位の実測最大値 +2 を閾値にしている。テストファイルは対象外。閾値が実測最大値 +2 を超えると `scripts/check-complexity-ratchet.mjs` が落ちる（手元では `cccc . > cccc.json && node scripts/check-complexity-ratchet.mjs cccc.json`）。
 - 重複: jscpd（jscpd.yml・.jscpd.json）。行の重複率が threshold を超えたときだけ落ちる。手元では `npx --yes jscpd@5.4.3 .` のように .jscpd.json をそのまま使い、CLI の `--ignore` は渡さない（設定の ignore を置き換えて数値がずれる）。
-- ミューテーション: `pnpm test:mutation`（stryker.config.mjs）の後に `node scripts/check-mutation.mjs` が見逃しを上限 `MAX_UNDETECTED` と比べる。等価ミュータントは上限を上げず `// Stryker disable` で除外する。
+- ミューテーション: `pnpm test:mutation`（stryker.config.mjs）の後に `node scripts/check-mutation.mjs` が見逃しを上限 `MAX_UNDETECTED` と比べ、上回っても下回っても落ちる（上限 = 実測を保つ）。等価ミュータントは上限を上げず `// Stryker disable` で除外する。
 - 依存の engines: `pnpm audit engines`（audit.yml）。`pnpm audit deprecations` は意図的にゲートにしていない（理由は audit.yml）。
 
 ## 運用

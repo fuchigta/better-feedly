@@ -1,10 +1,25 @@
 name: check
 
+# PR ごとに回す静的な検査とビルド。テストとミューテーションは mutation.yml、依存の engines は
+# audit.yml、重複は jscpd.yml が担う。
+#
+# - complexity: cccc の閾値超過（cccc.toml）に加え、scripts/check-complexity-ratchet.mjs が
+#   閾値の下げ忘れ（閾値 > 関数単位の実測最大値 +2）を落とす
+# - typecheck: `tsc --noEmit`。.plasmo/ は CI に無いが、無くても通ることを確かめてある
+#   （tsconfig の include にある .plasmo/index.d.ts は存在しなくてもエラーにならない）
+# - format: `prettier --check .`（対象外は .prettierignore と .gitignore）
+# - build: `pnpm build`。リリース（release.yml）は main への push でしか走らないため、
+#   PR の段階でビルドが通ることをここで確かめる。zip 化（pnpm package）は release.yml に任せる
+# - 検出の確認（2026-12-21）: 型エラー・書式崩れ・構文エラー・閾値の引き上げを一時的に入れると
+#   それぞれの検査が終了コード 1 で落ち、戻すと通る
 on:
   push:
     branches:
       - main
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   complexity:
@@ -15,3 +30,54 @@ jobs:
         with:
           version: v1.8.6
           path: .
+          output-file: cccc.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check complexity ratchet
+        run: node scripts/check-complexity-ratchet.mjs cccc.json
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm exec tsc --noEmit
+
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        run: pnpm exec prettier --check .
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build

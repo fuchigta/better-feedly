@@ -6,6 +6,7 @@
 // - 「見逃し」は Survived と NoCoverage の合計。Ignored（// Stryker disable で
 //   除外した等価ミュータント）は数えない。
 // - 上限は実測値。テストを足して見逃しが減ったら MAX_UNDETECTED も下げる。
+//   見逃しが上限を下回ったら下げ忘れとして失敗させる（上限 = 実測を保つ）。
 import { readFileSync } from "node:fs"
 
 const REPORT = "reports/mutation/mutation.json"
@@ -42,6 +43,13 @@ if (undetected > MAX_UNDETECTED) {
   console.error(
     `Undetected mutants increased: ${undetected} > ${MAX_UNDETECTED}. ` +
       "Add tests that kill the new survivors."
+  )
+  process.exit(1)
+}
+if (undetected < MAX_UNDETECTED) {
+  console.error(
+    `Undetected mutants decreased: ${undetected} < ${MAX_UNDETECTED}. ` +
+      `Lower MAX_UNDETECTED to ${undetected} in scripts/check-mutation.mjs.`
   )
   process.exit(1)
 }
