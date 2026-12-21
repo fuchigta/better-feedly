@@ -1,6 +1,32 @@
 # AGENTS.md
 
-## Testing
+Plasmo の Chrome 拡張です。閾値・上限・除外の現状値と根拠は各設定ファイルとワークフローのコメントが正で、ここには要点だけを書きます。
 
-- After a change, run `pnpm exec vitest run --since-last-run` to test only what the change affects (experimental in Vitest 5.1; `vitest run --changed <ref>` does the same against a Git ref).
-- Before you finish, run the whole suite once with `pnpm test`.
+## テスト
+
+- 変更後は `pnpm exec vitest run --since-last-run` で影響するテストだけを回す（Vitest 5.1 の実験的機能。Git の ref と比べるなら `vitest run --changed <ref>`）。前回の記録が無ければ全件が走る。
+- フラグの前に `--` を挟まない。pnpm は `--` をそのまま vitest に渡し、vitest はその後ろのフラグを黙って無視して全件を回す（`pnpm exec vitest run -- --since-last-run` でも `pnpm test -- --since-last-run` でも同じ）。
+- 終える前に `pnpm test` で全件を 1 回回す。
+- テストは `tests/**/*.test.ts`、環境は happy-dom（vitest.config.mts）。fast-check の性質テストは `*.property.test.ts`。
+
+## CI の分担
+
+- check.yml は cccc の complexity ジョブだけ。テストは mutation.yml（`pnpm test` → `pnpm test:mutation`）、ビルドは main への push で走る release.yml（`pnpm build` / `pnpm package`）が担う。PR でビルドが通るかは CI では確かめていない。
+- 型チェックと書式は CI に無い。手元で `pnpm exec tsc --noEmit` と `pnpm exec prettier --check .` を回す。tsc は未追跡の `tsconfig.tsbuildinfo` を残すので消しておく。
+
+## 品質ゲート
+
+いずれも実測値に合わせたラチェットで、改善して実測が下がったら閾値・上限も下げる（下げ忘れを検出する仕組みは無い）。
+
+- 複雑度: cccc（cccc.toml）。関数単位の実測最大値 +2 を閾値にしている。テストファイルは対象外。
+- 重複: jscpd（jscpd.yml・.jscpd.json）。行の重複率が threshold を超えたときだけ落ちる。手元では `npx --yes jscpd@5.4.3 .` のように .jscpd.json をそのまま使い、CLI の `--ignore` は渡さない（設定の ignore を置き換えて数値がずれる）。
+- ミューテーション: `pnpm test:mutation`（stryker.config.mjs）の後に `node scripts/check-mutation.mjs` が見逃しを上限 `MAX_UNDETECTED` と比べる。等価ミュータントは上限を上げず `// Stryker disable` で除外する。
+- 依存の engines: `pnpm audit engines`（audit.yml）。`pnpm audit deprecations` は意図的にゲートにしていない（理由は audit.yml）。
+
+## 運用
+
+- pnpm の版は package.json の `packageManager` が正で、ワークフローは version を書かずにこれを読む。`pnpm audit engines` は pnpm 12.24.0 で入ったので 12.24.0 以降に保つ。依存ビルドの承認は pnpm-workspace.yaml の `allowBuilds`。
+- `pnpm add` や pnpm の更新後は `git status` を見る。公開直後の版を入れると pnpm が minimumReleaseAge の除外を pnpm-workspace.yaml に黙って書き足すことがある。
+- main への push で release.yml が日時タグの GitHub Release を作る。main に直接 push するとそのままリリースが出る。
+- Dependabot（.github/dependabot.yml）は github-actions だけ。npm の依存更新はリポジトリ設定の security updates から来る。
+- コミットは Conventional Commits 形式で要約を日本語にする慣習（Dependabot の `chore(deps):` / `build(deps):` は英語）。フックや CI での強制は無い。
