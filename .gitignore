@@ -48,3 +48,6 @@ keys.json
 
 # cccc の JSON 出力（scripts/check-complexity-ratchet.mjs の入力）
 /cccc.json
+
+# mutator (mutation testing の試行)
+/.mutator/
