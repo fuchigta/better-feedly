@@ -6,8 +6,9 @@ name: mutation
 # - 版: @stryker-mutator/core・vitest-runner 10.1.1（package.json で固定）、pnpm は package.json の
 #   packageManager に従う、Node 24
 # - 対象: src/ の 2 ファイル全体（popup.tsx・contents/hatena-bookmark-count.tsx）
-# - 差分実行・incremental は使わない。全件でも 72 件・手元 約 40 秒と安く、incremental は
-#   変異対象とテスト以外の変更（依存の更新など）を検出しない（Stryker 公式ドキュメント）
+# - CI では差分実行・incremental は使わない（手元の反復用は pnpm test:mutation:diff）。
+#   全件でも 72 件・手元 約 40 秒と安く、incremental は変異対象とテスト以外の変更
+#   （依存の更新など）を検出しない（Stryker 公式ドキュメント）
 # - 実測（2026-11-27、導入時）: 生成 72 件（うち等価として除外 1 件）、Killed 43・Survived 7・
 #   NoCoverage 21、スコア 60.56%。3 回の全件実行で同じ結果
 # - 実測（2026-11-27、穴埋め後）: 生成 72 件（うち等価として除外 1 件）、Killed 71・Survived 0・
