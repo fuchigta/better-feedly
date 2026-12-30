@@ -21,6 +21,8 @@ Plasmo の Chrome 拡張です。閾値・上限・除外の現状値と根拠�
 - 複雑度: cccc（cccc.toml）。関数単位の実測最大値 +2 を閾値にしている。テストファイルは対象外。閾値が実測最大値 +2 を超えると `scripts/check-complexity-ratchet.mjs` が落ちる（手元では `cccc . > cccc.json && node scripts/check-complexity-ratchet.mjs cccc.json`）。
 - 重複: jscpd（jscpd.yml・.jscpd.json）。行の重複率が threshold を超えたときだけ落ちる。手元では `npx --yes jscpd@5.4.3 .` のように .jscpd.json をそのまま使い、CLI の `--ignore` は渡さない（設定の ignore を置き換えて数値がずれる）。
 - ミューテーション: `pnpm test:mutation`（stryker.config.mjs）の後に `node scripts/check-mutation.mjs` が見逃しを上限 `MAX_UNDETECTED` と比べ、上回っても下回っても落ちる（上限 = 実測を保つ）。等価ミュータントは上限を上げず `// Stryker disable` で除外する。
+  - 手元の反復は `pnpm test:mutation:diff`（incremental。初回は全件、2 回目以降は変更分だけ再実行）。レポートには全ミュータントが揃うので check も回せるが目安で、ゲート判定の正は CI の全件（手元で確かめるなら `pnpm test:mutation` + check）。
+  - incremental は変異したコードとテスト本体の変更しか見ず、依存・設定・環境、テストの共有ヘルパーやフック、同じ src の離れた行の変更の影響は見逃す。これらを変えたら `pnpm test:mutation:diff --force` で全件を回す（`pnpm test:mutation` は全件だが、incremental の保存ファイルを更新しない）。
 - 依存の engines: `pnpm audit engines`（audit.yml）。`pnpm audit deprecations` は意図的にゲートにしていない（理由は audit.yml）。
 
 ## 運用
