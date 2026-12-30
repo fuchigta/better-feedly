@@ -10,7 +10,8 @@
     "build": "plasmo build",
     "package": "plasmo package",
     "test": "vitest run",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:mutation:diff": "stryker run --incremental"
   },
   "dependencies": {
     "plasmo": "0.90.5",
